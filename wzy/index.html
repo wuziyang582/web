@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio — Creative Designer</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0C0C0C; --bg2: #141414; --bg3: #1A1A1A; --line: rgba(255,255,255,0.08);
+      --text: #F0EDE6; --text-muted: rgba(240,237,230,0.45); --text-dim: rgba(240,237,230,0.2);
+      --accent: #D4C5A9; --accent-bright: #E8DFC8;
+      --font-display: 'Playfair Display', serif; --font-body: 'DM Sans', sans-serif; --font-mono: 'DM Mono', monospace;
+      --nav-h: 72px; --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94); --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-weight: 300; overflow-x: hidden; cursor: none; }
+    #cursor { position: fixed; width: 8px; height: 8px; background: var(--accent); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); }
+    #cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid rgba(212,197,169,0.4); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%, -50%); }
+    body:has(a:hover) #cursor-ring, body:has(button:hover) #cursor-ring { width: 56px; height: 56px; border-color: var(--accent); }
+    nav { position: fixed; top: 0; left: 0; right: 0; height: var(--nav-h); z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 0 48px; transition: all 0.4s; }
+    nav.scrolled { border-bottom: 1px solid var(--line); background: rgba(12,12,12,0.92); backdrop-filter: blur(20px); }
+    .nav-logo { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .nav-logo span { color: var(--accent); font-style: italic; }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); text-decoration: none; position: relative; transition: color 0.25s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a::after { content: ''; position: absolute; bottom: -3px; left: 0; width: 0; height: 1px; background: var(--accent); transition: width 0.3s var(--ease); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--bg); background: var(--accent); border: none; padding: 10px 22px; text-decoration: none; transition: all 0.25s; }
+    .nav-cta:hover { background: var(--accent-bright); transform: translateY(-1px); }
+    .page { display: none; min-height: 100vh; padding-top: var(--nav-h); }
+    .page.active { display: block; }
+    .section-inner { max-width: 1400px; margin: 0 auto; padding: 100px 48px; }
+    .section-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 64px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
+    .section-num { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.18em; color: var(--accent); text-transform: uppercase; display: block; margin-bottom: 12px; }
+    .section-title { font-family: var(--font-display); font-size: clamp(36px, 5vw, 64px); font-weight: 700; line-height: 1; }
+    .section-title em { color: var(--accent); }
+    footer { border-top: 1px solid var(--line); padding: 32px 48px; display: flex; justify-content: space-between; align-items: center; }
+    .footer-copy { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-dim); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-dim); text-decoration: none; }
+    .footer-links a:hover { color: var(--accent); }
+    #home { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
+    .home-bg-grid { position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 80px 80px; }
+    .home-hero { padding: 0 48px; max-width: 1400px; margin: 0 auto; width: 100%; }
+    .home-eyebrow { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
+    .home-eyebrow-line { width: 40px; height: 1px; background: var(--accent); }
+    .home-eyebrow span { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.18em; color: var(--accent); text-transform: uppercase; }
+    .home-title { font-family: var(--font-display); font-size: clamp(60px, 9vw, 130px); font-weight: 900; line-height: 0.92; letter-spacing: -0.03em; margin-bottom: 40px; }
+    .home-title em { color: var(--accent); }
+    .home-title .outlined { -webkit-text-stroke: 1px rgba(240,237,230,0.3); color: transparent; }
+    .home-sub { display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; }
+    .home-desc { max-width: 420px; font-size: 1rem; color: var(--text-muted); line-height: 1.8; }
+    .home-stats { display: flex; gap: 48px; }
+    .stat-item { text-align: right; }
+    .stat-num { font-family: var(--font-display); font-size: 2.8rem; font-weight: 700; }
+    .stat-num em { color: var(--accent); font-size: 2rem; }
+    .stat-label { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase; }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
+    .about-portrait { position: relative; }
+    .portrait-frame { width: 100%; aspect-ratio: 3/4; background: var(--bg3); border: 1px solid var(--line); }
+    .portrait-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .portrait-icon { width: 80px; height: 80px; border-radius: 50%; background: var(--bg2); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+    .portrait-tag { position: absolute; bottom: -16px; right: -16px; background: var(--accent); color: var(--bg); padding: 12px 20px; font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase; }
+    .about-name { font-family: var(--font-display); font-size: 3rem; font-weight: 700; }
+    .about-role { font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); text-transform: uppercase; }
+    .about-bio { font-size: 1rem; color: var(--text-muted); line-height: 1.85; }
+    .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+    .skill-item { background: var(--bg2); padding: 16px 20px; border-left: 2px solid transparent; }
+    .skill-item:hover { border-color: var(--accent); }
+    .skill-name { font-size: 0.85rem; color: var(--text); }
+    .skill-bar { height: 2px; background: var(--line); }
+    .skill-fill { height: 100%; background: var(--accent); }
+    .about-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tool-tag { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); border: 1px solid var(--line); padding: 6px 14px; }
+    .works-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+    .works-grid.two-col { grid-template-columns: repeat(2, 1fr); }
+    .work-card { position: relative; aspect-ratio: 4/3; background: var(--bg2); overflow: hidden; }
+    .work-card.tall { aspect-ratio: 3/4; }
+    .work-card.wide { aspect-ratio: 16/9; }
+    .work-card-bg { width: 100%; height: 100%; }
+    .work-card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(12,12,12,0.92), transparent 60%); opacity: 0; }
+    .work-card:hover .work-card-overlay { opacity: 1; }
+    .work-card-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 24px; transform: translateY(12px); opacity: 0; }
+    .work-card:hover .work-card-info { transform: translateY(0); opacity: 1; }
+    .work-cat { font-family: var(--font-mono); font-size: 0.6rem; color: var(--accent); text-transform: uppercase; }
+    .work-title { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; }
+    .contact-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
+    .contact-tagline { font-family: var(--font-display); font-size: clamp(28px, 4vw, 48px); font-weight: 700; }
+    .contact-tagline em { color: var(--accent); }
+    .contact-form { background: var(--bg2); padding: 40px; border: 1px solid var(--line); }
+    .form-title { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+    .form-input, .form-textarea { width: 100%; background: var(--bg3); border: 1px solid var(--line); color: var(--text); padding: 14px 16px; }
+    .btn-primary { width: 100%; background: var(--accent); color: var(--bg); padding: 16px; font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; }
+    .wc-graphic-1 { background: linear-gradient(135deg, #1c1814, #2a2318); }
+    .wc-graphic-2 { background: linear-gradient(160deg, #141414, #1f1c14); }
+    .wc-graphic-3 { background: linear-gradient(120deg, #1a1a1a, #221b14); }
+    .wc-graphic-4 { background: linear-gradient(45deg, #1c1814, #2c2416); }
+    .wc-graphic-5 { background: linear-gradient(200deg, #141410, #201c10); }
+    .wc-graphic-6 { background: linear-gradient(135deg, #181512, #242018); }
+    .wc-video-1 { background: linear-gradient(135deg, #0f140f, #1a2418); }
+    .wc-video-2 { background: linear-gradient(160deg, #111411, #1c2a1a); }
+    .wc-video-3 { background: linear-gradient(120deg, #101410, #182018); }
+    .wc-video-4 { background: linear-gradient(45deg, #0e140e, #162016); }
+    .wc-web-1 { background: linear-gradient(135deg, #0f0f14, #1a1824); }
+    .wc-web-2 { background: linear-gradient(160deg, #111116, #1c1a2a); }
+    .wc-web-3 { background: linear-gradient(120deg, #0e0e14, #181820); }
+    .wc-web-4 { background: linear-gradient(45deg, #0f0f16, #1a1a28); }
+    .wc-ui-1 { background: linear-gradient(135deg, #120f14, #221824); }
+    .wc-ui-2 { background: linear-gradient(160deg, #141116, #281a2a); }
+    .wc-ui-3 { background: linear-gradient(120deg, #100e14, #201620); }
+    .wc-ui-4 { background: linear-gradient(45deg, #120f16, #221828); }
+  </style>
+</head>
+<body>
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+  <nav id="nav">
+    <a class="nav-logo" href="#" onclick="showPage('home')">YourName<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="#" onclick="showPage('home')">Home</a></li>
+      <li><a href="#" onclick="showPage('about')">About</a></li>
+      <li><a href="#" onclick="showPage('graphic')">Graphic</a></li>
+      <li><a href="#" onclick="showPage('video')">Video</a></li>
+      <li><a href="#" onclick="showPage('web')">Web</a></li>
+      <li><a href="#" onclick="showPage('ui')">UI/UX</a></li>
+    </ul>
+    <a class="nav-cta" href="#" onclick="showPage('contact')">Contact</a>
+  </nav>
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <section id="home">
+      <div class="home-bg-grid"></div>
+      <div class="home-hero">
+        <div class="home-eyebrow"><div class="home-eyebrow-line"></div><span>Creative Designer & Visual Artist</span></div>
+        <h1 class="home-title">Crafting <em>Visual</em> <span class="outlined">Stories</span> That Speak.</h1>
+        <div class="home-sub">
+          <p class="home-desc">专注于平面设计、动态影像与数字体验。将创意与策略结合，为品牌创造令人难忘的视觉语言。</p>
+          <div class="home-stats">
+            <div class="stat-item"><div class="stat-num">5<em>+</em></div><div class="stat-label">Years Exp.</div></div>
+            <div class="stat-item"><div class="stat-num">80<em>+</em></div><div class="stat-label">Projects</div></div>
+            <div class="stat-item"><div class="stat-num">30<em>+</em></div><div class="stat-label">Clients</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <span class="footer-copy">© 2025 YourName</span>
+      <div class="footer-links"><a href="#" onclick="showPage('about')">About</a><a href="#" onclick="showPage('contact')">Contact</a></div>
+    </footer>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="page" id="page-about">
+    <div class="section-inner">
+      <div class="section-header">
+        <div><span class="section-num">02 / About Me</span><h2 class="section-title">The Designer <em>Behind the Work</em></h2></div>
+        <p class="section-desc">Multidisciplinary creative with a passion for meaningful visual communication.</p>
+      </div>
+      <div class="about-grid">
+        <div class="about-portrait">
+          <div class="portrait-frame"><div class="portrait-placeholder"><div class="portrait-icon">🧑‍🎨</div><p>YOUR PHOTO</p></div></div>
+          <div class="portrait-tag">Available for Freelance</div>
+        </div>
+        <div class="about-content">
+          <h3 class="about-name">Your Name</h3>
+          <p class="about-role">Graphic Designer · Motion Designer · Web Creator</p>
+          <p class="about-bio">我是一名多栖创意设计师，专注于视觉设计、动态影像与数字体验的跨界创作。相信好的设计不止于美观，更在于能精准传递品牌价值。</p>
+          <div class="skills-grid">
+            <div class="skill-item"><div class="skill-name">品牌设计</div><div class="skill-bar"><div class="skill-fill" style="width:92%"></div></div></div>
+            <div class="skill-item"><div class="skill-name">动态影像</div><div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div></div>
+            <div class="skill-item"><div class="skill-name">UI/UX</div><div class="skill-bar"><div class="skill-fill" style="width:80%"></div></div></div>
+            <div class="skill-item"><div class="skill-name">网页开发</div><div class="skill-bar"><div class="skill-fill" style="width:75%"></div></div></div>
+          </div>
+          <div class="about-tools">
+            <span class="tool-tag">Photoshop</span><span class="tool-tag">Illustrator</span><span class="tool-tag">After Effects</span><span class="tool-tag">Figma</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <span class="footer-copy">© 2025 YourName</span>
+      <div class="footer-links"><a href="#" onclick="showPage('graphic')">View Work</a></div>
+    </footer>
+  </div>
+
+  <!-- GRAPHIC -->
+  <div class="page" id="page-graphic">
+    <div class="section-inner">
+      <div class="section-header">
+        <div><span class="section-num">03 / Graphic Design</span><h2 class="section-title">平面 <em>作品</em></h2></div>
+        <p class="section-desc">品牌识别、海报设计、包装——每一件作品都有它想说的话。</p>
+      </div>
+      <div class="works-grid">
+        <div class="work-card tall" onclick="showPage('detail')"><div class="work-card-bg wc-graphic-1"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">Brand Identity</div><div class="work-title">茶语 Tea Brand</div></div></div>
+        <div class="work-card" onclick="showPage('detail')"><div class="work-card-bg wc-graphic-2"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">Poster</div><div class="work-title">音乐节视觉</div></div></div>
+        <div class="work-card" onclick="showPage('detail')"><div class="work-card-bg wc-graphic-3"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">Packaging</div><div class="work-title">SODA RIOT</div></div></div>
+        <div class="work-card tall" onclick="showPage('detail')"><div class="work-card-bg wc-graphic-4"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">Editorial</div><div class="work-title">杂志版式</div></div></div>
+        <div class="work-card wide" style="grid-column:span 2" onclick="showPage('detail')"><div class="work-card-bg wc-graphic-5"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">Visual System</div><div class="work-title">科技公司品牌全案</div></div></div>
+        <div class="work-card" onclick="showPage('detail')"><div class="work-card-bg wc-graphic-6"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">Illustration</div><div class="work-title">节气插画</div></div></div>
+      </div>
+    </div>
+    <footer>
+      <span class="footer-copy">© 2025 YourName</span>
+      <div class="footer-links"><a href="#" onclick="showPage('video')">Video Work →</a></div>
+    </footer>
+  </div>
+
+  <!-- VIDEO -->
+  <div class="page" id="page-video">
+    <div class="section-inner">
+      <div class="section-header">
+        <div><span class="section-num">04 / Video & Motion</span><h2 class="section-title">视频 <em>作品</em></h2></div>
+        <p class="section-desc">动态影像、品牌TVC、短视频——让画面流动起来。</p>
+      </div>
+      <div class="works-grid two-col">
+        <div class="work-card wide" onclick="showPage('detail')"><div class="work-card-bg wc-video-1"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">TVC</div><div class="work-title">品牌形象片</div></div></div>
+        <div class="work-card wide" onclick="showPage('detail')"><div class="work-card-bg wc-video-2"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">Motion Design</div><div class="work-title">App开屏动效</div></div></div>
+        <div class="work-card wide" onclick="showPage('detail')"><div class="work-card-bg wc-video-3"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">Short Form</div><div class="work-title">产品宣传片</div></div></div>
+        <div class="work-card wide" onclick="showPage('detail')"><div class="work-card-bg wc-video-4"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">Animation</div><div class="work-title">教育动画</div></div></div>
+      </div>
+    </div>
+    <footer>
+      <span class="footer-copy">© 2025 YourName</span>
+      <div class="footer-links"><a href="#" onclick="showPage('web')">Web Work →</a></div>
+    </footer>
+  </div>
+
+  <!-- WEB -->
+  <div class="page" id="page-web">
+    <div class="section-inner">
+      <div class="section-header">
+        <div><span class="section-num">05 / Web Design</span><h2 class="section-title">网页 <em>作品</em></h2></div>
+        <p class="section-desc">响应式网站、互动体验——在浏览器中创造沉浸式体验。</p>
+      </div>
+      <div class="works-grid two-col">
+        <div class="work-card wide" onclick="showPage('detail')"><div class="work-card-bg wc-web-1"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">Website</div><div class="work-title">科技公司官网</div></div></div>
+        <div class="work-card wide" onclick="showPage('detail')"><div class="work-card-bg wc-web-2"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">E-commerce</div><div class="work-title">时尚电商平台</div></div></div>
+        <div class="work-card wide" onclick="showPage('detail')"><div class="work-card-bg wc-web-3"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">Portfolio</div><div class="work-title">设计师作品集</div></div></div>
+        <div class="work-card wide" onclick="showPage('detail')"><div class="work-card-bg wc-web-4"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">Landing Page</div><div class="work-title">SaaS产品落地页</div></div></div>
+      </div>
+    </div>
+    <footer>
+      <span class="footer-copy">© 2025 YourName</span>
+      <div class="footer-links"><a href="#" onclick="showPage('ui')">UI Work →</a></div>
+    </footer>
+  </div>
+
+  <!-- UI -->
+  <div class="page" id="page-ui">
+    <div class="section-inner">
+      <div class="section-header">
+        <div><span class="section-num">06 / UI/UX</span><h2 class="section-title">界面 <em>设计</em></h2></div>
+        <p class="section-desc">移动应用、桌面软件——让功能与美感完美结合。</p>
+      </div>
+      <div class="works-grid two-col">
+        <div class="work-card wide" onclick="showPage('detail')"><div class="work-card-bg wc-ui-1"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">Mobile App</div><div class="work-title">健康管理App</div></div></div>
+        <div class="work-card wide" onclick="showPage('detail')"><div class="work-card-bg wc-ui-2"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">Dashboard</div><div class="work-title">数据分析平台</div></div></div>
+        <div class="work-card wide" onclick="showPage('detail')"><div class="work-card-bg wc-ui-3"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">App Design</div><div class="work-title">社交App设计</div></div></div>
+        <div class="work-card wide" onclick="showPage('detail')"><div class="work-card-bg wc-ui-4"></div><div class="work-card-overlay"></div><div class="work-card-info"><div class="work-cat">System UI</div><div class="work-title">后台管理系统</div></div></div>
+      </div>
+    </div>
+    <footer>
+      <span class="footer-copy">© 2025 YourName</span>
+      <div class="footer-links"><a href="#" onclick="showPage('contact')">Contact →</a></div>
+    </footer>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="page" id="page-contact">
+    <div class="section-inner">
+      <div class="section-header">
+        <div><span class="section-num">07 / Contact</span><h2 class="section-title">Get In <em>Touch</em></h2></div>
+      </div>
+      <div class="contact-layout">
+        <div class="contact-left">
+          <h3 class="contact-tagline">Let's create <em>something amazing</em> together.</h3>
+          <div class="contact-info">
+            <div class="contact-item"><div class="contact-icon">📧</div><div><div class="contact-item-label">Email</div><div class="contact-item-value">hello@yourname.com</div></div></div>
+            <div class="contact-item"><div class="contact-icon">📱</div><div><div class="contact-item-label">Phone</div><div class="contact-item-value">+86 123 4567 8900</div></div></div>
+            <div class="contact-item"><div class="contact-icon">📍</div><div><div class="contact-item-label">Location</div><div class="contact-item-value">Shanghai, China</div></div></div>
+          </div>
+        </div>
+        <div class="contact-form">
+          <h4 class="form-title">Send Me a Message</h4>
+          <div class="form-group"><input type="text" class="form-input" placeholder="Your Name"></div>
+          <div class="form-group"><input type="email" class="form-input" placeholder="Your Email"></div>
+          <div class="form-group"><textarea class="form-textarea" placeholder="Your Message"></textarea></div>
+          <button class="btn-primary">Send Message</button>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <span class="footer-copy">© 2025 YourName</span>
+      <div class="footer-links"><a href="#" onclick="showPage('home')">Back to Home</a></div>
+    </footer>
+  </div>
+
+  <!-- DETAIL -->
+  <div class="page" id="page-detail">
+    <div class="section-inner">
+      <div class="section-header">
+        <div><span class="section-num">Project Detail</span><h2 class="section-title">Project <em>Overview</em></h2></div>
+      </div>
+      <p>This is a project detail page. Click navigation to go back.</p>
+    </div>
+    <footer>
+      <span class="footer-copy">© 2025 YourName</span>
+      <div class="footer-links"><a href="#" onclick="showPage('home')">Back to Home</a></div>
+    </footer>
+  </div>
+
+  <script>
+    function showPage(pageName) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + pageName).classList.add('active');
+    }
+    document.addEventListener('mousemove', e => {
+      document.getElementById('cursor').style.cssText = `left: ${e.clientX}px; top: ${e.clientY}px;`;
+      document.getElementById('cursor-ring').style.cssText = `left: ${e.clientX}px; top: ${e.clientY}px;`;
+    });
+    window.addEventListener('scroll', () => {
+      document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+    });
+  </script>
+</body>
+</html>
